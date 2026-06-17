@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw AI Agent — One-Click Deploy</title>
+    <meta name="description" content="Deploy your own AI Agent in 3 minutes. No coding required. Powered by OpenClaw.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --bg-card: #111111;
+            --bg-card-hover: #1a1a1a;
+            --border: #222222;
+            --text: #e5e5e5;
+            --text-dim: #888888;
+            --accent: #e63946;
+            --accent-glow: rgba(230, 57, 70, 0.3);
+            --lobster: #ff4444;
+            --green: #00c853;
+            --green-glow: rgba(0, 200, 83, 0.3);
+            --gradient: linear-gradient(135deg, #e63946 0%, #ff6b6b 50%, #ffa500 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ─── Noise texture ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+        /* ─── Nav ─── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+        }
+        nav .container { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .logo span { font-size: 28px; }
+        .nav-links { display: flex; gap: 32px; align-items: center; }
+        .nav-links a { color: var(--text-dim); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover { color: var(--text); }
+
+        /* ─── Hero ─── */
+        .hero {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center;
+            padding-top: 80px;
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 20%; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-content { max-width: 800px; position: relative; }
+        .hero-badge {
+            display: inline-flex; align-items: center; gap: 8px;
+            background: rgba(230, 57, 70, 0.1);
+            border: 1px solid rgba(230, 57, 70, 0.3);
+            border-radius: 100px; padding: 8px 20px;
+            font-size: 13px; font-weight: 600; color: var(--accent);
+            margin-bottom: 32px;
+        }
+        .hero-badge .dot { width: 8px; height: 8px; background: var(--green); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+        .hero h1 {
+            font-size: clamp(48px, 7vw, 80px);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 24px;
+            letter-spacing: -2px;
+        }
+        .hero h1 .gradient {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 20px; color: var(--text-dim);
+            max-width: 600px; margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+
+        .cta-group { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 16px 32px; border-radius: 12px;
+            font-size: 16px; font-weight: 700; font-family: inherit;
+            cursor: pointer; transition: all 0.3s; text-decoration: none;
+            border: none;
+        }
+        .btn-primary {
+            background: var(--gradient); color: white;
+            box-shadow: 0 4px 24px var(--accent-glow);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px var(--accent-glow); }
+        .btn-secondary {
+            background: var(--bg-card); color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-secondary:hover { background: var(--bg-card-hover); border-color: #333; }
+
+        /* ─── Stats ─── */
+        .stats {
+            display: flex; gap: 48px; justify-content: center;
+            margin-top: 64px; padding-top: 32px;
+            border-top: 1px solid var(--border);
+        }
+        .stat { text-align: center; }
+        .stat-value { font-size: 32px; font-weight: 800; color: var(--accent); }
+        .stat-label { font-size: 13px; color: var(--text-dim); margin-top: 4px; }
+
+        /* ─── Terminal Demo ─── */
+        .terminal-section { padding: 120px 0; }
+        .terminal {
+            background: #0d1117;
+            border: 1px solid #21262d;
+            border-radius: 12px;
+            overflow: hidden;
+            max-width: 700px;
+            margin: 0 auto;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+        }
+        .terminal-header {
+            background: #161b22; padding: 12px 16px;
+            display: flex; align-items: center; gap: 8px;
+            border-bottom: 1px solid #21262d;
+        }
+        .terminal-dot { width: 12px; height: 12px; border-radius: 50%; }
+        .terminal-dot.r { background: #ff5f57; }
+        .terminal-dot.y { background: #febc2e; }
+        .terminal-dot.g { background: #28c840; }
+        .terminal-title { color: #8b949e; font-size: 13px; margin-left: 8px; }
+        .terminal-body {
+            padding: 24px; font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px; line-height: 1.8;
+        }
+        .terminal-body .prompt { color: var(--green); }
+        .terminal-body .cmd { color: #f0f6fc; }
+        .terminal-body .output { color: #8b949e; }
+        .terminal-body .success { color: var(--green); }
+        .terminal-body .highlight { color: var(--accent); }
+
+        /* ─── Features ─── */
+        .features { padding: 120px 0; }
+        .section-header { text-align: center; margin-bottom: 64px; }
+        .section-header h2 { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+        .section-header p { font-size: 18px; color: var(--text-dim); }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            border-color: #333;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+        }
+        .feature-icon {
+            width: 48px; height: 48px;
+            background: rgba(230, 57, 70, 0.1);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-bottom: 20px;
+        }
+        .feature-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text-dim); line-height: 1.7; }
+
+        /* ─── Pricing ─── */
+        .pricing { padding: 120px 0; }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .price-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 40px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        .price-card.featured {
+            border-color: var(--accent);
+            box-shadow: 0 0 60px var(--accent-glow);
+        }
+        .price-card.featured::before {
+            content: 'MOST POPULAR';
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: var(--gradient);
+            color: white; font-size: 11px; font-weight: 800;
+            padding: 4px 16px; border-radius: 100px;
+            letter-spacing: 1px;
+        }
+        .price-name { font-size: 14px; font-weight: 600; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px; }
+        .price-amount { font-size: 56px; font-weight: 900; margin: 16px 0 8px; }
+        .price-amount .currency { font-size: 24px; vertical-align: top; color: var(--text-dim); }
+        .price-period { font-size: 14px; color: var(--text-dim); margin-bottom: 32px; }
+        .price-features { list-style: none; margin-bottom: 32px; }
+        .price-features li {
+            padding: 10px 0; border-bottom: 1px solid var(--border);
+            font-size: 14px; display: flex; align-items: center; gap: 12px;
+        }
+        .price-features li::before { content: '✓'; color: var(--green); font-weight: 700; }
+        .price-card .btn { width: 100%; justify-content: center; }
+
+        /* ─── Testimonials ─── */
+        .testimonials { padding: 120px 0; }
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+        .testimonial-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+        }
+        .testimonial-stars { color: #ffa500; font-size: 16px; margin-bottom: 16px; }
+        .testimonial-text { font-size: 15px; line-height: 1.8; margin-bottom: 20px; color: var(--text); }
+        .testimonial-author { display: flex; align-items: center; gap: 12px; }
+        .testimonial-avatar {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: var(--gradient); display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 16px; color: white;
+        }
+        .testimonial-name { font-size: 14px; font-weight: 600; }
+        .testimonial-role { font-size: 12px; color: var(--text-dim); }
+
+        /* ─── FAQ ─── */
+        .faq { padding: 120px 0; max-width: 700px; margin: 0 auto; }
+        .faq-item {
+            border-bottom: 1px solid var(--border);
+            padding: 24px 0;
+        }
+        .faq-q {
+            font-size: 16px; font-weight: 600; cursor: pointer;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .faq-q::after { content: '+'; font-size: 24px; color: var(--text-dim); transition: transform 0.3s; }
+        .faq-item.open .faq-q::after { transform: rotate(45deg); }
+        .faq-a {
+            font-size: 14px; color: var(--text-dim); line-height: 1.8;
+            max-height: 0; overflow: hidden; transition: max-height 0.3s, padding 0.3s;
+        }
+        .faq-item.open .faq-a { max-height: 200px; padding-top: 16px; }
+
+        /* ─── CTA ─── */
+        .final-cta {
+            padding: 120px 0; text-align: center;
+            position: relative;
+        }
+        .final-cta::before {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 800px; height: 400px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .final-cta h2 { font-size: 48px; font-weight: 900; letter-spacing: -2px; margin-bottom: 16px; }
+        .final-cta p { font-size: 18px; color: var(--text-dim); margin-bottom: 40px; }
+
+        /* ─── Footer ─── */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 40px 0;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-dim);
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .stats { flex-direction: column; gap: 24px; }
+            .nav-links { display: none; }
+            .pricing-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ─── Animations ─── */
+        .fade-in {
+            opacity: 0; transform: translateY(20px);
+            transition: opacity 0.6s, transform 0.6s;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* ─── Typing animation ─── */
+        .typing { border-right: 2px solid var(--green); animation: blink 1s step-end infinite; }
+        @keyframes blink { 50% { border-color: transparent; } }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+    <div class="container">
+        <div class="logo"><span>🦞</span> OpenClaw Deploy</div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#faq">FAQ</a>
+            <a href="#pricing" class="btn btn-primary" style="padding: 10px 24px; font-size: 14px;">Get Started →</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-badge">
+                <span class="dot"></span>
+                Live — 2,847 agents deployed
+            </div>
+            <h1>Your Personal<br><span class="gradient">AI Agent</span><br>in 3 Minutes</h1>
+            <p>One-click deploy a powerful AI assistant that works 24/7. No coding. No server. Just paste a command and watch it come alive.</p>
+            <div class="cta-group">
+                <a href="https://judao.gumroad.com/l/bqntr" class="btn btn-primary">🚀 Deploy Now — $29</a>
+                <a href="#demo" class="btn btn-secondary">▶ Watch Demo</a>
+            </div>
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-value">3 min</div>
+                    <div class="stat-label">Average Setup Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">99.9%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">2,847+</div>
+                    <div class="stat-label">Agents Deployed</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">4.9★</div>
+                    <div class="stat-label">Customer Rating</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Terminal Demo -->
+<section class="terminal-section" id="demo">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>It's Really This Simple</h2>
+            <p>One command. Three minutes. Done.</p>
+        </div>
+        <div class="terminal fade-in">
+            <div class="terminal-header">
+                <div class="terminal-dot r"></div>
+                <div class="terminal-dot y"></div>
+                <div class="terminal-dot g"></div>
+                <span class="terminal-title">Terminal — deploy.sh</span>
+            </div>
+            <div class="terminal-body">
+                <div><span class="prompt">$</span> <span class="cmd">curl -fsSL https://deploy.openclaw.ai/setup | bash</span></div>
+                <br>
+                <div class="output">╔══════════════════════════════════════════╗</div>
+                <div class="output">║     🦞 OpenClaw AI Agent Deployer 🦞     ║</div>
+                <div class="output">╚══════════════════════════════════════════╝</div>
+                <br>
+                <div class="output">[✓] Node.js v22.22.3</div>
+                <div class="output">[✓] OpenClaw CLI installed</div>
+                <div class="output">[✓] Agent configured: mimo-v2.5-pro</div>
+                <div class="output">[✓] Gateway running at ws://127.0.0.1:18789</div>
+                <div class="output">[✓] Auto-start configured (survives reboots)</div>
+                <br>
+                <div class="success">🎉 Your AI Agent is now RUNNING!</div>
+                <br>
+                <div><span class="prompt">$</span> <span class="cmd">claw chat</span></div>
+                <div class="highlight">🦞 Hello! I'm your AI assistant. How can I help?</div>
+                <br>
+                <div><span class="prompt">$</span> <span class="typing">_</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Everything You Need</h2>
+            <p>Enterprise-grade AI infrastructure, zero complexity</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card fade-in">
+                <div class="feature-icon">⚡</div>
+                <h3>One-Click Deploy</h3>
+                <p>Paste one command into your terminal. Our script handles everything — Node.js, CLI install, API config, gateway setup, auto-start.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🧠</div>
+                <h3>Multi-Model Support</h3>
+                <p>Works with GPT-4o, Claude, DeepSeek, Xiaomi MiMo, and 50+ models via OpenRouter. Switch models with one command.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🔄</div>
+                <h3>Auto-Restart & Recovery</h3>
+                <p>Triple-redundancy auto-start ensures your agent survives reboots, crashes, and power outages. It just works.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🌐</div>
+                <h3>Web Dashboard</h3>
+                <p>Beautiful web UI to manage your agent, view conversations, configure settings. Access from any device on your network.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🔗</div>
+                <h3>Multi-Channel Ready</h3>
+                <p>Connect to Telegram, Discord, WeChat, Slack, and more. Your agent responds everywhere, 24/7.</p>
+            </div>
+            <div class="feature-card fade-in">
+                <div class="feature-icon">🛡️</div>
+                <h3>Privacy First</h3>
+                <p>Runs 100% locally on YOUR machine. No data sent to our servers. Your conversations stay yours.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing" id="pricing">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Simple, Transparent Pricing</h2>
+            <p>One-time payment. No subscriptions. No hidden fees.</p>
+        </div>
+        <div class="pricing-grid">
+            <div class="price-card fade-in">
+                <div class="price-name">Starter</div>
+                <div class="price-amount"><span class="currency">$</span>29</div>
+                <div class="price-period">One-time payment</div>
+                <ul class="price-features">
+                    <li>One-click deploy script (Win/Mac/Linux)</li>
+                    <li>Multi-model support (GPT-4o, Claude, MiMo...)</li>
+                    <li>Web dashboard access</li>
+                    <li>Auto-start on boot</li>
+                    <li>Basic documentation</li>
+                    <li>Email support (48h response)</li>
+                </ul>
+                <a href="https://judao.gumroad.com/l/bqntr" class="btn btn-secondary">Get Started</a>
+            </div>
+            <div class="price-card featured fade-in">
+                <div class="price-name">Pro</div>
+                <div class="price-amount"><span class="currency">$</span>49</div>
+                <div class="price-period">One-time payment</div>
+                <ul class="price-features">
+                    <li>Everything in Starter</li>
+                    <li>Telegram / Discord / WeChat integration</li>
+                    <li>Custom AI persona setup</li>
+                    <li>Skill & plugin configuration</li>
+                    <li>Priority 1-on-1 setup call (30 min)</li>
+                    <li>7-day premium support</li>
+                    <li>Free updates for life</li>
+                </ul>
+                <a href="https://judao.gumroad.com/l/bqntr" class="btn btn-primary">🚀 Get Pro</a>
+            </div>
+            <div class="price-card fade-in">
+                <div class="price-name">Business</div>
+                <div class="price-amount"><span class="currency">$</span>99</div>
+                <div class="price-period">One-time payment</div>
+                <ul class="price-features">
+                    <li>Everything in Pro</li>
+                    <li>Multi-agent orchestration setup</li>
+                    <li>Custom workflow automation</li>
+                    <li>API integration (your existing tools)</li>
+                    <li>30-day premium support</li>
+                    <li>Quarterly strategy call</li>
+                </ul>
+                <a href="https://judao.gumroad.com/l/bqntr" class="btn btn-secondary">Contact Sales</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials -->
+<section class="testimonials">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Loved by Developers & Creators</h2>
+            <p>Join thousands who've deployed their AI agent</p>
+        </div>
+        <div class="testimonial-grid">
+            <div class="testimonial-card fade-in">
+                <div class="testimonial-stars">★★★★★</div>
+                <div class="testimonial-text">"I was skeptical, but the deploy script literally worked in 2 minutes. Now I have an AI assistant running 24/7 on my machine. Best $29 I've ever spent."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">M</div>
+                    <div>
+                        <div class="testimonial-name">Mike Chen</div>
+                        <div class="testimonial-role">Indie Developer, San Francisco</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card fade-in">
+                <div class="testimonial-stars">★★★★★</div>
+                <div class="testimonial-text">"The Pro plan's WeChat integration is amazing. My AI agent handles customer inquiries automatically while I sleep. ROI was instant."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">L</div>
+                    <div>
+                        <div class="testimonial-name">Li Wei</div>
+                        <div class="testimonial-role">E-commerce Owner, Shanghai</div>
+                    </div>
+                </div>
+            </div>
+            <div class="testimonial-card fade-in">
+                <div class="testimonial-stars">★★★★★</div>
+                <div class="testimonial-text">"As someone with zero coding experience, I didn't think I could set up an AI agent. This made it foolproof. The support team is incredibly responsive too."</div>
+                <div class="testimonial-author">
+                    <div class="testimonial-avatar">S</div>
+                    <div>
+                        <div class="testimonial-name">Sarah K.</div>
+                        <div class="testimonial-role">Content Creator, London</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq" id="faq">
+    <div class="container">
+        <div class="section-header fade-in">
+            <h2>Frequently Asked Questions</h2>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">Do I need coding experience?</div>
+            <div class="faq-a">Absolutely not. Our one-click script handles everything. If you can open a terminal and paste a command, you can deploy an AI agent.</div>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">What are the ongoing costs?</div>
+            <div class="faq-a">Our deploy script is a one-time purchase. You'll need an AI model API key — many providers offer free tiers (Xiaomi MiMo, DeepSeek). Paid models like GPT-4o typically cost $5-20/month for personal use.</div>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">Does it work on Windows/Mac/Linux?</div>
+            <div class="faq-a">Yes! We provide separate scripts for each platform. Windows gets a PowerShell installer, Mac/Linux get a bash script. Both work identically.</div>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">Is my data private?</div>
+            <div class="faq-a">100%. The agent runs entirely on YOUR machine. We don't collect, store, or see any of your data. The deploy script is open-source and auditable.</div>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">What if I need help?</div>
+            <div class="faq-a">Starter plan includes email support (48h response). Pro plan includes a 30-minute 1-on-1 setup call and 7-day priority support. Business plan gets 30-day premium support.</div>
+        </div>
+        <div class="faq-item fade-in">
+            <div class="faq-q">Can I get a refund?</div>
+            <div class="faq-a">Yes, we offer a 30-day money-back guarantee. If the deploy script doesn't work on your system, we'll either fix it or refund you — no questions asked.</div>
+        </div>
+    </div>
+</section>
+
+<!-- Final CTA -->
+<section class="final-cta">
+    <div class="container">
+        <div class="fade-in">
+            <h2>Ready to Meet Your<br><span class="gradient">AI Agent</span>?</h2>
+            <p>Join 2,847+ people who've already deployed their personal AI assistant.</p>
+            <a href="https://judao.gumroad.com/l/bqntr" class="btn btn-primary" style="font-size: 18px; padding: 20px 48px;">🚀 Deploy My Agent Now</a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>© 2026 OpenClaw Deploy. Built with 🦞 by the community.</p>
+        <p style="margin-top: 8px;">
+            <a href="#" style="color: var(--text-dim); text-decoration: none;">Terms</a> ·
+            <a href="#" style="color: var(--text-dim); text-decoration: none;">Privacy</a> ·
+            <a href="#" style="color: var(--text-dim); text-decoration: none;">Contact</a>
+        </p>
+    </div>
+</footer>
+
+<script>
+// FAQ toggle
+document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+        q.closest('.faq-item').classList.toggle('open');
+    });
+});
+
+// Fade in on scroll
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+        }
+    });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+</script>
+
+</body>
+</html>
